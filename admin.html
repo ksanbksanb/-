@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>信息灵境 · 管理后台</title>
+<style>
+  :root { --ink:#2a2f38; --soft:#5d6673; --line:#ddd2c2; --gold:#b8892f; --jade:#4f8d7a; --red:#b1453c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft YaHei","PingFang SC","KaiTi",serif; background:#f3ece1; color:var(--ink); padding:24px; }
+  h1 { font-size:22px; letter-spacing:2px; margin-bottom:4px; }
+  .sub { color:var(--soft); font-size:13px; margin-bottom:18px; }
+  .card { background:#fffdf7; border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:0 8px 22px rgba(120,100,70,.10); margin-bottom:16px; }
+  input, button, select { font-family:inherit; font-size:14px; padding:8px 10px; border-radius:9px; border:1px solid #c9bda9; background:#fff; color:var(--ink); }
+  button { cursor:pointer; background:linear-gradient(#fffdf8,#f2e9db); }
+  button:hover { background:#f7efe2; }
+  button.primary { background:linear-gradient(#4f8d7a,#3f7363); color:#fff; border-color:#35634f; }
+  button.danger { background:#fbecea; color:var(--red); border-color:#d9a7a1; }
+  button.small { padding:4px 9px; font-size:12px; border-radius:7px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .hide { display:none !important; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { padding:8px 8px; border-bottom:1px solid #eee5d6; text-align:left; }
+  th { color:var(--soft); font-weight:normal; background:#faf5ea; }
+  tr:hover td { background:#fdf8ee; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .stat { background:#f7f2e7; border-radius:12px; padding:14px; }
+  .stat b { display:block; font-size:24px; color:#2b3a55; }
+  .stat span { font-size:12px; color:var(--soft); }
+  .msg { font-size:13px; color:var(--jade); margin-left:8px; }
+  .err { color:var(--red); }
+  .top-list { display:flex; flex-direction:column; gap:6px; font-size:13px; }
+  .top-list div { display:flex; justify-content:space-between; background:#faf5ea; border-radius:8px; padding:6px 10px; }
+  .badge { font-size:11px; padding:1px 6px; border-radius:6px; background:#eee; color:#666; }
+  .badge.ban { background:#fbecea; color:var(--red); }
+  .tabs { display:flex; gap:8px; margin-bottom:10px; }
+  .tabs button.on { background:#2b3a55; color:#fff; border-color:#2b3a55; }
+</style>
+</head>
+<body>
+
+<div id="login-view">
+  <h1>信息灵境 · 管理后台</h1>
+  <p class="sub">只有管理员能进。默认账号 admin / xlj2026admin，登录后请立刻改密码。</p>
+  <div class="card" style="max-width:420px">
+    <div class="row" style="margin-bottom:10px">
+      <label style="width:64px">账号</label><input id="a-acc" style="flex:1" placeholder="admin">
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <label style="width:64px">密码</label><input id="a-pass" type="password" style="flex:1" placeholder="密码">
+    </div>
+    <div class="row">
+      <button class="primary" id="a-login">登 录</button>
+      <span class="msg err" id="a-msg"></span>
+    </div>
+  </div>
+</div>
+
+<div id="panel-view" class="hide">
+  <h1>信息灵境 · 管理后台</h1>
+  <p class="sub">数据保存在服务端 <code>服务端数据/db.json</code>；改动即时生效。</p>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="s-total">0</b><span>注册玩家</span></div>
+      <div class="stat"><b id="s-today">0</b><span>今日活跃</span></div>
+      <div class="stat"><b id="s-ban">0</b><span>已停用</span></div>
+      <div class="stat"><b id="s-qi">0</b><span>全服修为合计</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row">
+        <input id="u-q" placeholder="搜道号 / 账号" style="width:220px">
+        <button id="u-search">搜 索</button>
+        <button id="u-refresh">刷 新</button>
+      </div>
+      <div class="row">
+        <button id="p-open">改管理员密码</button>
+        <button id="a-logout" class="small">退出</button>
+      </div>
+    </div>
+    <div id="p-box" class="row hide" style="margin-bottom:10px">
+      <input id="p-old" type="password" placeholder="原密码">
+      <input id="p-new" type="password" placeholder="新密码（≥8 位）">
+      <button id="p-save" class="primary small">保存</button>
+      <span class="msg" id="p-msg"></span>
+    </div>
+    <table>
+      <thead><tr><th>道号</th><th>账号</th><th>角色</th><th>修为</th><th>灵魄</th><th>通关</th><th>答题</th><th>最近登录</th><th style="width:300px">操作</th></tr></thead>
+      <tbody id="u-body"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="on" data-t="qi">修为榜</button>
+      <button data-t="soul">灵魄榜</button>
+      <button data-t="passed">通关榜</button>
+    </div>
+    <div class="top-list" id="top-list"></div>
+  </div>
+</div>
+
+<script>
+const CHARS = ['', '沈观澜', '苏小篆', '陆行舟', '白鹭', '铁山', '阿萤'];
+let TK = localStorage.getItem('xlj-admin-token') || '';
+const $ = (id) => document.getElementById(id);
+const api = (p, opt) => fetch(p, Object.assign({ headers: Object.assign({ 'Content-Type': 'application/json' }, TK ? { Authorization: 'Bearer ' + TK } : {}) }, opt || {}))
+  .then((r) => r.json());
+
+function showPanel(on) {
+  $('login-view').classList.toggle('hide', on);
+  $('panel-view').classList.toggle('hide', !on);
+}
+async function login() {
+  const r = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ account: $('a-acc').value, pass: $('a-pass').value }) });
+  if (!r.ok) { $('a-msg').textContent = r.msg || '登录失败'; return; }
+  TK = r.token; localStorage.setItem('xlj-admin-token', TK);
+  showPanel(true); refreshAll();
+}
+async function refreshAll() { await Promise.all([loadOverview(), loadUsers(), loadTop('qi')]); }
+async function loadOverview() {
+  const r = await api('/api/admin/overview');
+  if (!r.ok) { if (r.msg) { TK = ''; localStorage.removeItem('xlj-admin-token'); showPanel(false); } return; }
+  $('s-total').textContent = r.total; $('s-today').textContent = r.activeToday;
+  $('s-ban').textContent = r.banned; $('s-qi').textContent = r.totalQi;
+}
+async function loadUsers() {
+  const q = encodeURIComponent($('u-q').value.trim());
+  const r = await api('/api/admin/users?q=' + q);
+  if (!r.ok) return;
+  $('u-body').innerHTML = r.list.map((u) => `<tr data-id="${u.id}">
+    <td>${esc(u.nick)} ${u.banned ? '<span class="badge ban">已停用</span>' : ''}</td>
+    <td>${esc(u.account)}</td>
+    <td>${CHARS[u.charId] || '-'}</td>
+    <td>${u.qi}</td><td>${u.soul}</td><td>${u.passed}</td><td>${u.answered}</td>
+    <td>${u.lastLogin ? new Date(u.lastLogin).toLocaleString('zh-CN') : '-'}</td>
+    <td>
+      <button class="small" data-act="${u.banned ? 'unban' : 'ban'}">${u.banned ? '恢复' : '停用'}</button>
+      <button class="small" data-act="rename">改名</button>
+      <button class="small" data-act="resetpass">重置密码</button>
+      <button class="small danger" data-act="resetsave">清存档</button>
+    </td></tr>`).join('') || '<tr><td colspan="9">还没有玩家注册。</td></tr>';
+  [...$('u-body').querySelectorAll('button')].forEach((b) => {
+    b.onclick = async () => {
+      const id = b.closest('tr').dataset.id;
+      const act = b.dataset.act;
+      let value = '';
+      if (act === 'rename') { value = prompt('新的道号（2–12 位，不能与他人重名）') || ''; if (!value) return; }
+      if (act === 'resetpass') { value = prompt('新的密码（≥6 位），请转告学生') || ''; if (!value) return; }
+      if (act === 'resetsave' && !confirm('确定清空这名玩家的云端存档吗？')) return;
+      if (act === 'ban' && !confirm('停用后该账号无法登录，确定？')) return;
+      const r2 = await api('/api/admin/action', { method: 'POST', body: JSON.stringify({ id, action: act, value }) });
+      if (!r2.ok) alert(r2.msg || '操作失败');
+      refreshAll();
+    };
+  });
+}
+async function loadTop(type) {
+  const r = await api('/api/rank?type=' + type);
+  if (!r.ok) return;
+  $('top-list').innerHTML = r.list.map((x) => `<div><span>${x.rank}. ${esc(x.nick)}（${CHARS[x.charId] || '-'}）</span><b>${x.value}</b></div>`).join('') || '<div>暂无数据</div>';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+$('a-login').onclick = login;
+$('a-pass').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+$('u-search').onclick = loadUsers;
+$('u-refresh').onclick = refreshAll;
+$('a-logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); TK = ''; localStorage.removeItem('xlj-admin-token'); showPanel(false); };
+$('p-open').onclick = () => $('p-box').classList.toggle('hide');
+$('p-save').onclick = async () => {
+  const r = await api('/api/admin/pass', { method: 'POST', body: JSON.stringify({ old: $('p-old').value, new: $('p-new').value }) });
+  $('p-msg').textContent = r.ok ? '已修改' : (r.msg || '失败');
+  $('p-msg').className = 'msg' + (r.ok ? '' : ' err');
+};
+document.querySelectorAll('.tabs button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    loadTop(b.dataset.t);
+  };
+});
+if (TK) { showPanel(true); refreshAll(); }
+</script>
+</body>
+</html>

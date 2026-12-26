@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>信息灵境</title>
+<link rel="stylesheet" href="style.css?v=53">
+</head>
+<body>
+<div id="app">
+
+  <!-- 标题 -->
+  <section id="scr-title" class="screen active">
+    <div class="title-bg" style="background-image:url('../素材/背景/绘本版/凡尘原.png')"></div>
+    <div class="title-inner">
+      <h1>信息灵境</h1>
+      <p class="sub">小学信息科技 · 修仙养成</p>
+      <div class="title-btns">
+        <button class="btn big" id="btn-new">开 始 修 行</button>
+        <button class="btn big ghost" id="btn-continue">继 续 上 次</button>
+        <button class="btn ghost" id="btn-rank-title">修 行 榜</button>
+        <button class="btn ghost" id="btn-settings-title">设 置</button>
+      </div>
+      <p class="hint" id="title-hint">联机版：账号存档存在本机服务器，换台电脑登录也能接着修行。</p>
+    </div>
+  </section>
+
+  <!-- 登录 / 注册 -->
+  <section id="scr-auth" class="screen">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <h2 class="page-h" id="au-title">登 录 灵 境</h2>
+        <div class="auth-tabs">
+          <button class="on" data-tab="login">已有账号 · 登录</button>
+          <button data-tab="register">新来 · 注册</button>
+        </div>
+        <label class="au-field"><span>账号</span><input id="au-acc" maxlength="20" placeholder="3–20 位字母、数字或下划线" autocomplete="username"></label>
+        <label class="au-field"><span>密码</span><input id="au-pass" type="password" maxlength="32" placeholder="至少 6 位" autocomplete="current-password"></label>
+        <p class="au-msg" id="au-msg"></p>
+        <div class="au-actions">
+          <button class="btn" id="au-go">登  录</button>
+          <button class="btn ghost" id="au-back">返 回</button>
+        </div>
+        <p class="au-tip" id="au-tip">账号只是用来存进度，不用真实姓名。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 排行榜 -->
+  <section id="scr-rank" class="screen">
+    <button class="btn small ghost back" id="rk-back">← 返回</button>
+    <h2 class="page-h">修 行 榜</h2>
+    <p class="page-sub" id="rk-sub">全服玩家按修为排座次，只显示前 30 名。</p>
+    <div class="rk-tabs" id="rk-tabs">
+      <button class="on" data-t="qi">修为榜</button>
+      <button data-t="soul">灵魄榜</button>
+      <button data-t="passed">通关榜</button>
+      <button data-t="answered">答题榜</button>
+    </div>
+    <div class="rk-list" id="rk-list"></div>
+    <div class="rk-me" id="rk-me"></div>
+  </section>
+
+  <!-- 选角色 -->
+  <section id="scr-choose" class="screen">
+    <h2 class="page-h">择 一 灵 根</h2>
+    <p class="page-sub">点一下人物，先看他/她使一招；每个角色都有自己的座右铭与声音。</p>
+    <div class="char-grid" id="char-grid"></div>
+    <div class="char-detail" id="char-detail">
+      <div class="cd-left" id="cd-left">
+        <img id="cd-img" alt="">
+        <img class="cast-fx" id="cd-fx" alt="">
+        <div class="cd-ring"></div>
+      </div>
+      <div class="cd-right">
+        <h3 id="cd-name">—</h3>
+        <p class="cd-motto" id="cd-motto"></p>
+        <p class="cd-meta" id="cd-meta"></p>
+        <div class="cd-line">
+          <button class="btn small" id="cd-voice">听 一 句</button>
+          <span id="cd-linetext"></span>
+        </div>
+        <div class="cd-actions">
+          <button class="btn" id="cd-confirm" disabled>就 选 他</button>
+          <button class="btn ghost" id="cd-back">返 回</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主界面 -->
+  <section id="scr-hub" class="screen">
+    <header class="topbar">
+      <div class="tb-left">
+        <img id="tb-avatar" alt="">
+        <div>
+          <div class="tb-name" id="tb-name">—</div>
+          <div class="tb-motto" id="tb-motto"></div>
+        </div>
+      </div>
+      <div class="tb-mid">
+        <div class="realm" id="tb-realm">一层</div>
+        <div class="bar"><i id="tb-bar"></i></div>
+        <div class="tb-qi" id="tb-qi">0 / 300 修为</div>
+      </div>
+      <div class="tb-right">
+        <span class="soul" id="tb-soul">灵魄 0</span>
+        <button class="btn small ghost" id="btn-break">突 破</button>
+        <button class="btn small ghost" id="btn-rank">排行</button>
+        <button class="btn small ghost" id="btn-duel">对战</button>
+        <button class="btn small ghost" id="btn-profile">人物</button>
+        <button class="btn small ghost" id="btn-bag">行囊 <b id="bag-badge">0</b></button>
+        <button class="btn small ghost" id="btn-settings">设置</button>
+      </div>
+    </header>
+    <nav class="region-tabs" id="region-tabs"></nav>
+    <div class="region-head" id="region-head"></div>
+    <div class="scene-map" id="scene-map"></div>
+    <div class="hub-tasks">
+      <button class="tk-card" id="tk-demon">
+        <span class="tk-t">净 心 阁</span>
+        <span class="tk-d">错题化成心魔，回炉答对才散</span>
+        <span class="tk-n" id="tk-demon-n">0</span>
+      </button>
+      <button class="tk-card" id="tk-daily">
+        <span class="tk-t">今 日 修 行</span>
+        <span class="tk-d">每天三条小目标，做完就领</span>
+        <span class="tk-bar"><i id="tk-daily-bar"></i></span>
+        <span class="tk-n zero" id="tk-daily-n">0 / 3</span>
+      </button>
+      <button class="tk-card" id="tk-codex">
+        <span class="tk-t">灵 识 图 鉴</span>
+        <span class="tk-d">答对一次，就铭刻一条知识点</span>
+        <span class="tk-n" id="tk-codex-n">0 / 0</span>
+      </button>
+    </div>
+    <div class="hub-band">
+      <img src="../素材/场景/算法界全景.png" alt="">
+      <span>灵境远景 · 算法界</span>
+    </div>
+    <footer class="hub-foot">
+      <span id="hub-progress">本区域进度 0 / 8</span>
+      <span class="hub-tip">点建筑直接进试炼：答对 5 题即通关、涨修为；答错不罚命，只掉灵力。</span>
+      <span>进度自动同步到本机服务器，换台电脑登录可续。</span>
+    </footer>
+  </section>
+
+  <!-- 剧情层（全局）：地图点建筑、战斗页「剧 情」都用这一层 -->
+  <div class="lv-toast" id="lv-toast"></div>
+  <div class="lv-story" id="lv-story">
+      <div class="story-card">
+        <div class="st-scene" id="st-scene"><img id="st-beast" alt=""></div>
+        <div class="st-body">
+          <div class="st-speaker" id="st-speaker">旁白</div>
+          <p class="st-line" id="st-line"></p>
+          <div class="st-ask" id="st-ask" hidden>
+            <p class="sta-q" id="sta-q"></p>
+            <div class="sta-opts" id="sta-opts"></div>
+            <p class="sta-fb" id="sta-fb"></p>
+            <p class="sta-tip" id="sta-tip"></p>
+          </div>
+          <div class="st-foot">
+            <span id="st-idx">1 / 3</span>
+            <button class="btn small" id="st-next">继 续</button>
+            <button class="btn small ghost" id="st-skip">跳 过</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 战斗 -->
+  <section id="scr-battle" class="screen">
+    <div class="bt-stage" id="bt-stage">
+      <div class="bt-sky"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i></div>
+      <div class="bt-motes" id="bt-motes"></div>
+      <div class="bt-vignette"></div>
+
+      <div class="bt-side bt-a">
+        <div class="fig" id="bt-fig-a">
+          <div class="sigil"></div>
+          <div class="aura"></div>
+          <img id="bt-img-a" alt="">
+        </div>
+        <div class="plate">
+          <div class="prow"><span class="pname" id="bt-name-a">—</span><span class="php" id="bt-hpv-a">100 / 100</span></div>
+          <div class="hp"><em id="bt-hpt-a"></em><i id="bt-hp-a"></i></div>
+          <div class="pfoot"><span class="combo" id="bt-combo-a"></span><span class="wu" id="bt-wu-a"></span><span class="buffs" id="bt-buff-a"></span></div>
+        </div>
+      </div>
+
+      <div class="bt-vs">
+        <div class="round" id="bt-round">第 1 回合</div>
+        <div class="timer" id="bt-timer-box"><i id="bt-timer"></i></div>
+        <div class="vs-mark">道</div>
+      </div>
+
+      <div class="bt-side bt-b">
+        <div class="fig" id="bt-fig-b">
+          <div class="sigil"></div>
+          <div class="aura"></div>
+          <img id="bt-img-b" alt="">
+        </div>
+        <div class="plate">
+          <div class="prow"><span class="pname" id="bt-name-b">—</span><span class="php" id="bt-hpv-b">100 / 100</span></div>
+          <div class="hp"><em id="bt-hpt-b"></em><i id="bt-hp-b"></i></div>
+          <div class="pfoot"><span class="combo" id="bt-combo-b"></span><span class="wu" id="bt-wu-b"></span><span class="buffs" id="bt-buff-b"></span></div>
+        </div>
+      </div>
+
+      <div class="bt-tools">
+        <button class="bt-audio" id="bt-audio" title="开 / 关战斗音乐">♪</button>
+        <button class="bt-bagbtn" id="bt-bagbtn">道具 <b id="bt-bagcount">0</b></button>
+        <button class="bt-bagbtn" id="bt-storybtn">剧情</button>
+      </div>
+      <div class="bt-speech" id="bt-speech"><b id="bs-name"></b><span id="bs-text"></span></div>
+      <div class="bt-items" id="bt-items">
+        <div class="bi-head">行 囊 <span id="bi-left">本局还能用 3 次</span></div>
+        <div class="bi-grid" id="bt-items-grid"></div>
+        <div class="bi-foot"><span id="bi-msg"></span><button class="btn small ghost" id="bi-close">收 起</button></div>
+      </div>
+      <div class="fx-layer" id="bt-fx"></div>
+      <div class="hit-layer" id="bt-hit"></div>
+      <div class="dmg-layer" id="bt-dmg"></div>
+      <div class="callout" id="bt-callout"></div>
+      <div class="bt-banner" id="bt-banner"></div>
+      <div class="bt-flash" id="bt-flash"></div>
+      <div class="mask" id="bt-mask"><span id="bt-mask-text"></span></div>
+    </div>
+    <div class="bt-qbox" id="bt-qbox">
+      <div class="q-title" id="bt-qtitle">—</div>
+      <div class="q-opts" id="bt-opts"></div>
+      <div class="q-foot">
+        <span id="bt-qi-line"></span>
+        <button class="btn small ghost" id="bt-quit">结束本局</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 复盘 -->
+  <section id="scr-review" class="screen">
+    <div class="rv-card">
+      <h2 id="rv-title">复 盘</h2>
+      <p class="rv-motto" id="rv-motto"></p>
+      <div class="rv-stats" id="rv-stats"></div>
+      <div class="rv-wrong" id="rv-wrong"></div>
+      <div class="rv-next" id="rv-next"></div>
+      <div class="rv-actions">
+        <button class="btn" id="rv-again">再 战 一 局</button>
+        <button class="btn ghost" id="rv-back">回 到 地 图</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 人物 / 行囊 -->
+  <section id="scr-profile" class="screen">
+    <button class="btn small ghost back" id="pf-back">← 返回地图</button>
+    <div class="pf-wrap">
+      <aside class="pf-left">
+        <div class="pf-portrait">
+          <div class="pf-ring"></div>
+          <img id="pf-img" alt="">
+        </div>
+        <h2 id="pf-name">—</h2>
+        <p class="pf-org" id="pf-org"></p>
+        <p class="pf-motto" id="pf-motto"></p>
+        <div class="pf-realm" id="pf-realm"></div>
+        <div class="pf-bars" id="pf-bars"></div>
+        <div class="pf-derive" id="pf-derive"></div>
+      </aside>
+      <div class="pf-right">
+        <nav class="pf-tabs">
+          <div class="pf-tab on" data-t="bag">行 囊</div>
+          <div class="pf-tab" data-t="stats">战 绩</div>
+        </nav>
+        <div class="pf-pane" id="pf-pane-bag">
+          <div class="bag-grid" id="bag-grid"></div>
+          <div class="bag-foot">
+            <span id="bag-msg"></span>
+            <span class="bag-tip">战斗中点右上「道具」使用；不占回合，每局 3 次（该关剧情答对多 1 次）。</span>
+          </div>
+          <div class="shop-head">灵魄兑换 · <span id="shop-soul">0</span></div>
+          <div class="shop" id="shop"></div>
+        </div>
+        <div class="pf-pane" id="pf-pane-stats" style="display:none">
+          <div class="stat-grid" id="pf-stats"></div>
+          <p class="stat-note">战绩随修行累计，换角色不重置；数据保存在本机。</p>
+          <div class="pf-rules">
+            <h4>这一仗怎么算</h4>
+            <ul>
+              <li>答对一下 = <b>出手基数 × 连击 × 出手速度 × 道法克制</b>，答得快、连对多就打得重。</li>
+              <li>妖兽有<b>护甲</b>，每一击先减掉护甲再算伤；<b>觉</b>越高越容易「穿甲」，那一下完全不吃护甲。</li>
+              <li>答错或超时不掉命，只按<b>定</b>扣自己灵力（定 越高扣得越少）。</li>
+              <li>一关 12 回合，答对 5 题即算过关，剩下的回合用来多攒修为。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 设置 -->
+  <div class="modal" id="modal-settings">
+    <div class="modal-box">
+      <h3>设置</h3>
+      <div class="row"><label>背景音乐</label><input type="checkbox" id="set-bgm"><span class="note">默认关闭</span></div>
+      <div class="row"><label>音效</label><input type="checkbox" id="set-sfx" checked></div>
+      <div class="row"><label>音量</label><input type="range" id="set-vol" min="0" max="100" value="50"></div>
+      <hr>
+      <div class="row"><label>导出存档</label><button class="btn small" id="set-export">导出</button></div>
+      <div class="row"><label>导入存档</label><button class="btn small" id="set-import">导入</button></div>
+      <div class="row"><label>更换角色</label><button class="btn small" id="set-char">重选</button></div>
+      <div class="row"><label>账号</label><button class="btn small" id="set-logout">退出登录</button></div>
+      <div class="row"><label>清空进度</label><button class="btn small danger" id="set-reset">清空</button></div>
+      <div class="modal-actions"><button class="btn" id="set-close">关 闭</button></div>
+    </div>
+  </div>
+
+  <!-- 道号命名 -->
+  <div class="modal" id="name-modal">
+    <div class="modal-box">
+      <h3>给你的修士起个道号</h3>
+      <p class="nm-tip">道号是你在灵境里的名字，全服唯一 —— 别人用过的名字不能再取。</p>
+      <div class="nm-row">
+        <input id="nm-input" maxlength="12" placeholder="2–12 位汉字 / 字母 / 数字" autocomplete="off">
+        <span id="nm-state"></span>
+      </div>
+      <p class="nm-msg" id="nm-msg"></p>
+      <div class="modal-actions">
+        <button class="btn" id="nm-ok" disabled>就用这个道号</button>
+        <button class="btn ghost" id="nm-cancel">再想想</button>
+      </div>
+    </div>
+  </div>
+  <!-- 净心阁 -->
+  <div class="modal" id="demon-modal">
+    <div class="modal-box dm-box">
+      <h3>净 心 阁</h3>
+      <p class="nm-tip" id="dm-head"></p>
+      <div class="dm-list" id="dm-list"></div>
+      <div id="dm-quiz"></div>
+      <p class="dm-foot" id="dm-foot"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="document.getElementById('demon-modal').classList.remove('on')">走 了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 今日修行 -->
+  <div class="modal" id="daily-modal">
+    <div class="modal-box">
+      <h3>今 日 修 行</h3>
+      <p class="nm-tip">每天三件事，做完就领。过了今天，重新算三件。</p>
+      <div class="dl-list" id="dl-list"></div>
+      <p class="dm-foot" id="dl-foot"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="document.getElementById('daily-modal').classList.remove('on')">关 闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 灵识图鉴 -->
+  <div class="modal" id="codex-modal">
+    <div class="modal-box cx-box">
+      <h3>灵 识 图 鉴</h3>
+      <p class="nm-tip" id="cx-head"></p>
+      <div class="cx-body" id="cx-body"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="document.getElementById('codex-modal').classList.remove('on')">关 闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 场景未开：看看这一场是什么 -->
+  <div class="modal" id="region-modal">
+    <div class="modal-box rg-box">
+      <div class="rg-hero">
+        <img id="rg-bg" alt="">
+        <div class="rg-hero-t">
+          <h3 id="rg-title">场景</h3>
+          <p id="rg-prog"></p>
+        </div>
+      </div>
+      <p class="nm-tip" id="rg-desc"></p>
+      <p class="rg-cond" id="rg-cond"></p>
+      <p class="rg-miss" id="rg-miss"></p>
+      <div class="rg-beasts" id="rg-beasts"></div>
+      <div class="rg-list" id="rg-list"></div>
+      <div class="modal-actions">
+        <button class="btn" id="rg-go">进 场</button>
+        <button class="btn ghost" onclick="document.getElementById('region-modal').classList.remove('on')">先 不 去</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新场景开启 -->
+  <div class="modal" id="unlock-modal">
+    <div class="modal-box ul-box">
+      <img class="ul-bg" id="ul-bg" alt="">
+      <div class="ul-inner">
+        <div class="ul-tag">场 景 开 启</div>
+        <h3 id="ul-title">新场景</h3>
+        <p class="nm-tip" id="ul-desc"></p>
+        <p class="ul-rew" id="ul-rew"></p>
+        <div class="modal-actions">
+          <button class="btn" id="ul-go">前 往</button>
+          <button class="btn ghost" id="ul-close">稍 后</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 突破 -->
+  <div class="modal" id="break-modal">
+    <div class="modal-box break-box">
+      <h3 id="bk-title">渡 劫 突 破</h3>
+      <p class="nm-tip" id="bk-sub">把这一单元的练习做完、做对，才渡得过去。</p>
+      <div class="bk-list" id="bk-list"></div>
+      <div class="bk-ring" id="bk-ring"><i></i><b id="bk-big">引气</b></div>
+      <p class="nm-msg ok" id="bk-msg"></p>
+      <div class="modal-actions">
+        <button class="btn" id="bk-go" disabled>渡 劫</button>
+        <button class="btn ghost" id="bk-close">再等等</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 在线对战：按道号查找对手 -->
+  <div class="modal" id="duel-modal">
+    <div class="modal-box">
+      <h3>在线对战</h3>
+      <p class="nm-tip">输入对手的道号，找到在线的人就能立刻开打。同一回合数、同样一百点气血，答对打对方，答错伤自己。</p>
+      <div class="nm-row">
+        <input id="dl-input" maxlength="12" placeholder="输入对手道号" autocomplete="off">
+        <button class="btn small" id="dl-find">查找</button>
+      </div>
+      <p class="nm-msg" id="dl-msg">还没有查找。</p>
+      <p class="dl-target" id="dl-target"></p>
+      <div class="dl-online-wrap">
+        <p class="dl-label">在线同修<span id="dl-online-count"></span></p>
+        <div class="dl-online" id="dl-online">正在读取…</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="dl-go" disabled>发起对战</button>
+        <button class="btn ghost" id="dl-close">关 闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 受邀面板 -->
+  <div class="modal" id="duel-invite">
+    <div class="modal-box">
+      <h3>有人向你发起对战</h3>
+      <p class="nm-tip" id="di-text">—</p>
+      <div class="modal-actions">
+        <button class="btn" id="di-yes">接 战</button>
+        <button class="btn ghost" id="di-no">这次不比</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="data.js?v=53"></script>
+<script src="plot-data.js?v=53"></script>
+<script src="game.js?v=53"></script>
+</body>
+</html>

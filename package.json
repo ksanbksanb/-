@@ -1,0 +1,12 @@
+{
+  "name": "xinlingjing",
+  "version": "3.3.0",
+  "private": true,
+  "description": "信息灵境 · 小学信息科技修仙养成游戏（Node 零依赖服务端）",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
