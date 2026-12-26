@@ -482,8 +482,10 @@ const server = http.createServer((req, res) => {
   serveStatic(req, res, u.pathname);
 });
 
-// 监听所有网卡（含 IPv6），局域网和外网都能连；只想本机用可以设 HOST=127.0.0.1
-const HOST = process.env.HOST || '::';
+// 监听所有网卡，局域网和外网都能连；只想本机用可以设 HOST=127.0.0.1
+// 云端平台有时会把 HOST 写成 "[::]" 之类的形式，Node 会把它当域名解析而崩溃，这里统一纠正
+let HOST = String(process.env.HOST || '0.0.0.0').trim().replace(/^\[|\]$/g, '');
+if (!HOST || HOST === '::' || HOST === '::0' || HOST === ':' || HOST.indexOf('::') === 0) HOST = '0.0.0.0';
 server.listen(PORT, HOST, () => {
   const os = require('os');
   const v4 = [], v6 = [];
