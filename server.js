@@ -104,9 +104,15 @@ const MIME = {
 };
 function serveStatic(req, res, pathname) {
   let p = decodeURIComponent(pathname);
+  // 纯英文短链：/game/ 等价于 /游戏/。微信、QQ 里中文路径容易被截断或转义出错
+  if (p === '/game' || p === '/play') {
+    res.writeHead(302, { Location: '/game/' });
+    return res.end();
+  }
+  if (p.indexOf('/game/') === 0) p = '/' + '游戏' + p.slice(5);
   if (p === '/') {
     // 跳转到游戏页，保证相对路径（style.css / ../素材）解析正确
-    res.writeHead(302, { Location: '/' + encodeURIComponent('游戏') + '/index.html' });
+    res.writeHead(302, { Location: '/game/' });
     return res.end();
   }
   if (p.endsWith('/')) p += 'index.html';
