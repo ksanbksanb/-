@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>信息灵境</title>
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 <div id="app">
@@ -428,17 +428,13 @@
   <div class="modal" id="duel-modal">
     <div class="modal-box">
       <h3>在线对战</h3>
-      <p class="nm-tip">输入对手的道号，找到在线的人就能立刻开打。同一回合数、同样一百点气血，答对打对方，答错伤自己。</p>
+      <p class="nm-tip">输入对手的道号，查到在线的人才能发起。对方拒绝后 2 分钟内不能再邀请他。同一回合数、同样一百点气血，答对打对方，答错伤自己。</p>
       <div class="nm-row">
         <input id="dl-input" maxlength="12" placeholder="输入对手道号" autocomplete="off">
         <button class="btn small" id="dl-find">查找</button>
       </div>
       <p class="nm-msg" id="dl-msg">还没有查找。</p>
       <p class="dl-target" id="dl-target"></p>
-      <div class="dl-online-wrap">
-        <p class="dl-label">在线同修<span id="dl-online-count"></span></p>
-        <div class="dl-online" id="dl-online">正在读取…</div>
-      </div>
       <div class="modal-actions">
         <button class="btn" id="dl-go" disabled>发起对战</button>
         <button class="btn ghost" id="dl-close">关 闭</button>
@@ -459,8 +455,8 @@
   </div>
 
 </div>
-<script src="data.js?v=54"></script>
-<script src="plot-data.js?v=54"></script>
-<script src="game.js?v=54"></script>
+<script src="data.js?v=55"></script>
+<script src="plot-data.js?v=55"></script>
+<script src="game.js?v=55"></script>
 </body>
 </html>

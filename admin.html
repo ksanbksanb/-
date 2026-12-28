@@ -40,7 +40,7 @@
 
 <div id="login-view">
   <h1>信息灵境 · 管理后台</h1>
-  <p class="sub">只有管理员能进。默认账号 admin / xlj2026admin，登录后请立刻改密码。</p>
+  <p class="sub">只有管理员能进。账号为 admin，密码由管理员自己保管。</p>
   <div class="card" style="max-width:420px">
     <div class="row" style="margin-bottom:10px">
       <label style="width:64px">账号</label><input id="a-acc" style="flex:1" placeholder="admin">
@@ -139,7 +139,8 @@ async function loadUsers() {
     <td>
       <button class="small" data-act="${u.banned ? 'unban' : 'ban'}">${u.banned ? '恢复' : '停用'}</button>
       <button class="small" data-act="rename">改名</button>
-      <button class="small" data-act="resetpass">重置密码</button>
+      <button class="small" data-act="setaccount">改账号</button>
+      <button class="small" data-act="resetpass">改密码</button>
       <button class="small danger" data-act="resetsave">清存档</button>
     </td></tr>`).join('') || '<tr><td colspan="9">还没有玩家注册。</td></tr>';
   [...$('u-body').querySelectorAll('button')].forEach((b) => {
@@ -148,6 +149,7 @@ async function loadUsers() {
       const act = b.dataset.act;
       let value = '';
       if (act === 'rename') { value = prompt('新的道号（2–12 位，不能与他人重名）') || ''; if (!value) return; }
+      if (act === 'setaccount') { value = prompt('新的登录账号（3–20 位字母、数字或下划线）') || ''; if (!value) return; }
       if (act === 'resetpass') { value = prompt('新的密码（≥6 位），请转告学生') || ''; if (!value) return; }
       if (act === 'resetsave' && !confirm('确定清空这名玩家的云端存档吗？')) return;
       if (act === 'ban' && !confirm('停用后该账号无法登录，确定？')) return;

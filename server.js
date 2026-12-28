@@ -40,9 +40,9 @@ const token = () => crypto.randomBytes(24).toString('hex');
 
 if (!db.admin.hash) {
   db.admin.salt = token().slice(0, 16);
-  db.admin.hash = hash('xlj2026admin', db.admin.salt);
+  db.admin.hash = hash('chd2861', db.admin.salt);
   persist();
-  console.log('已生成默认管理员：账号 admin / 密码 xlj2026admin（请登录后台修改）');
+  console.log('已生成管理员账号 admin / chd2861（登录后台可改）');
 }
 
 /* ---------------- 工具 ---------------- */
@@ -140,8 +140,11 @@ function serveStatic(req, res, pathname) {
 const ONLINE = new Map();   // userId -> 最后活跃时间
 const DUELS = new Map();    // roomId -> room
 const DUEL_TIMEOUT = 30000; // 邀请 30 秒不接就算过期
+const REJECT_WAIT = 120000; // 被对方拒绝后，2 分钟内不能再向他发起
+const REJECTS = new Map();  // "挑战者id>对手id" -> 拒绝时间
 const duelClean = () => {
   const now = Date.now();
+  for (const [k, t] of REJECTS) if (now - t > REJECT_WAIT) REJECTS.delete(k);
   for (const [id, r] of DUELS) {
     if (r.state === 'pending' && now - r.createdAt > DUEL_TIMEOUT) {
       r.state = 'cancelled'; r.endedAt = now;
@@ -315,6 +318,13 @@ async function handleApi(req, res, pathname, query) {
       if (!op) return send(res, 200, { ok: false, msg: '灵境里没有这个道号。' });
       if (op.id === u.id) return send(res, 200, { ok: false, msg: '不能和自己对战。' });
       if (op.banned) return send(res, 200, { ok: false, msg: '对方账号已停用。' });
+      // 对方刚拒绝过：2 分钟内不能再发，避免追着邀
+      const key = u.id + '>' + op.id;
+      const rej = REJECTS.get(key) || 0;
+      const left = Math.ceil((REJECT_WAIT - (Date.now() - rej)) / 1000);
+      if (left > 0) {
+        return send(res, 200, { ok: false, waitSec: left, msg: '对方刚才拒绝了你，还要等 ' + left + ' 秒才能再邀请。' });
+      }
       if (Date.now() - (ONLINE.get(op.id) || 0) > 120000) return send(res, 200, { ok: false, msg: '对方不在线，等他进游戏再来。' });
       if (roomOf(op.id)) return send(res, 200, { ok: false, msg: '对方正在和别人对战。' });
       if (roomOf(u.id)) return send(res, 200, { ok: false, msg: '你还有一局没结束。' });
@@ -341,7 +351,12 @@ async function handleApi(req, res, pathname, query) {
       const r = roomOf(u.id);
       if (!r || r.state !== 'pending') return send(res, 200, { ok: false, msg: '邀请已经过期了。' });
       if (sideOf(r, u.id) !== 'b') return send(res, 200, { ok: false, msg: '这局不是你被邀请。' });
-      if (b.accept === false) { r.state = 'cancelled'; r.endedAt = Date.now(); return send(res, 200, { ok: true, room: roomView(r, u.id) }); }
+      if (b.accept === false) {
+        r.state = 'cancelled'; r.endedAt = Date.now();
+        REJECTS.set(r.a.uid + '>' + r.b.uid, Date.now()); // 记一笔：2 分钟内别再邀我
+        return send(res, 200, { ok: true, room: roomView(r, u.id) });
+      }
+      REJECTS.delete(r.a.uid + '>' + r.b.uid);
       r.state = 'playing';
       r.startedAt = Date.now();
       return send(res, 200, { ok: true, room: roomView(r, u.id) });
@@ -436,6 +451,13 @@ async function handleApi(req, res, pathname, query) {
         if (np.length < 6) return send(res, 200, { ok: false, msg: '新密码至少 6 位' });
         u.salt = token().slice(0, 16);
         u.hash = hash(np, u.salt);
+      } else if (act === 'setaccount') {
+        const na = String(b.value || '').trim();
+        if (!accountOk(na)) return send(res, 200, { ok: false, msg: '账号用 3–20 位字母、数字或下划线' });
+        if (db.users.some((x) => x.id !== u.id && norm(x.account) === norm(na))) return send(res, 200, { ok: false, msg: '这个账号已经有人用了' });
+        // 改账号后原登录态失效，学生要用新账号重新登录
+        u.account = na;
+        Object.keys(db.sessions).forEach((k) => { if (db.sessions[k].userId === u.id) delete db.sessions[k]; });
       } else if (act === 'resetsave') {
         u.save = null;
       } else if (act === 'delete') {

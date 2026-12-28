@@ -2275,14 +2275,8 @@
     $('dl-input').value = '';
     $('dl-target').innerHTML = '';
     $('dl-go').disabled = true;
-    dlMsg('输入对手的道号，或点下面的在线同修。');
+    dlMsg('输入对方的道号，查一下在不在线。');
     $('duel-modal').classList.add('on');
-    loadOnlineList();
-    clearInterval(DL.listIv);
-    DL.listIv = setInterval(() => {
-      if (!$('duel-modal').classList.contains('on')) { clearInterval(DL.listIv); return; }
-      loadOnlineList();
-    }, 8000);
   }
   function duelLookup() {
     const n = $('dl-input').value.trim();
@@ -2304,10 +2298,32 @@
     $('dl-go').disabled = true;
     dlMsg('正在请对方接战…', true);
     api('/api/duel/find', { nick: dlFound.nick, levelId: curLevel.id }).then((r) => {
-      if (!r.ok) { dlMsg(r.msg || '发起失败。'); $('dl-go').disabled = false; return; }
+      if (!r.ok) {
+        if (r.waitSec) { dlCool(r.waitSec); return; }
+        dlMsg(r.msg || '发起失败。'); $('dl-go').disabled = false; return;
+      }
       DL.room = r.room;
       waitAccept();
     });
+  }
+  // 被拒绝后的冷却：按钮先按住，读秒到 0 再放开（服务器同样会拦）
+  function dlCool(sec) {
+    let left = Math.max(1, Math.ceil(sec));
+    clearInterval(DL.coolIv);
+    const tick = () => {
+      if (!$('duel-modal').classList.contains('on')) { clearInterval(DL.coolIv); return; }
+      if (left <= 0) {
+        clearInterval(DL.coolIv);
+        $('dl-go').disabled = false;
+        dlMsg('冷却结束，可以再邀请了。', true);
+        return;
+      }
+      $('dl-go').disabled = true;
+      dlMsg(`对方刚拒绝了邀请，还要等 ${left} 秒才能再邀请他。`);
+      left--;
+    };
+    tick();
+    DL.coolIv = setInterval(tick, 1000);
   }
   function waitAccept() {
     let left = 30;
@@ -2325,7 +2341,8 @@
       }
       if (!r.ok || !r.room || r.room.state !== 'pending') {
         clearInterval(iv);
-        dlMsg(r.room && r.room.state === 'cancelled' ? '对方这次不比。' : '邀请过期了，再发一次吧。');
+        if (r.room && r.room.state === 'cancelled') { dlCool(120); return; }
+        dlMsg('邀请过期了，再发一次吧。');
         $('dl-go').disabled = false;
         return;
       }
