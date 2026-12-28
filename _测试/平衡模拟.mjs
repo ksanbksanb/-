@@ -11,7 +11,12 @@ const ROUNDS = 12;          // 一局 12 回合
 const PASS = 5;             // 答对 5 题即通关
 
 const armorOf = (idx) => Math.min(8, 2 + Math.floor(idx * 0.8));
-const beastHpOf = (idx) => 70 + Math.min(idx, 7) * 10;
+// 与 game.js 的 beastHp() 同口径：血量按角色出手能力推算，一局 9～13 题
+const beastHpOf = (idx) => {
+  const perHit = Math.max(8, DMGBASE * 1.15 * 1.10 - armorOf(idx));
+  const hits = 9 + Math.min(4, Math.floor(idx / 2));
+  return Math.round(perHit * hits);
+};
 const backOf = (idx) => Math.round(4 + Math.min(idx, 4) * 0.8);
 
 // 确定性随机（xorshift32 + 种子）：同种子同结果，才能当回归测试

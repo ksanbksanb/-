@@ -1379,8 +1379,15 @@
 
   function beastHp(level) {
     const sib = levelsOf(level.region);
-    const idx = sib.findIndex((l) => l.id === level.id);
-    return 70 + Math.min(idx, 7) * 10;
+    const idx = Math.max(0, sib.findIndex((l) => l.id === level.id));
+    const dv = derived();
+    // 血量跟着角色的出手能力走：按「这一下大概能打掉多少」推算要挨几下，不写死数字
+    // perHit：常规连击（1.15）× 答得快（1.10）－ 妖兽护甲，下限 8 防止开局太软
+    const armor = Math.min(8, 2 + Math.floor(idx * 0.8));
+    const perHit = Math.max(8, dv.dmgBase * 1.15 * 1.10 - armor);
+    // 一局 9～13 题才分胜负：前面关卡至少 9 题，同校靠后的关多挨几下
+    const hits = 9 + Math.min(4, Math.floor(idx / 2));
+    return Math.round(perHit * hits);
   }
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
