@@ -13,36 +13,22 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PORT = parseInt(process.env.PORT || '8787', 10);
 
 /* ---------------- 数据 ---------------- */
-function blankDB() {
-  return {
-    users: [],
-    sessions: {},
-    admin: { account: 'admin', salt: '', hash: '' },
-    createdAt: Date.now()
-  };
-}
-let db = blankDB();
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-if (fs.existsSync(DB_FILE)) {
-  try { db = Object.assign(blankDB(), JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) { }
-}
-let saveTimer = null;
-function persist() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 1)); } catch (e) { console.error('写入失败', e.message); }
-  }, 120);
-}
+// 数据层：有 DATABASE_URL 用 Postgres；Node 22+ 用 SQLite；都没有才退回 db.json
+const store = require('./store');
+let db = store.init({ dataDir: DATA_DIR, legacyFile: DB_FILE });
+function persist() { store.persist(db); }
 
 const hash = (pass, salt) => crypto.createHash('sha256').update(String(salt) + ':' + String(pass)).digest('hex');
 const uid = () => crypto.randomBytes(8).toString('hex');
 const token = () => crypto.randomBytes(24).toString('hex');
 
-if (!db.admin.hash) {
-  db.admin.salt = token().slice(0, 16);
-  db.admin.hash = hash('chd2861', db.admin.salt);
-  persist();
-  console.log('已生成管理员账号 admin / chd2861（登录后台可改）');
+function ensureAdmin() {
+  if (!db.admin.hash) {
+    db.admin.salt = token().slice(0, 16);
+    db.admin.hash = hash('chd2861', db.admin.salt);
+    persist();
+    console.log('已生成管理员账号 admin / chd2861（登录后台可改）');
+  }
 }
 
 /* ---------------- 工具 ---------------- */
@@ -519,19 +505,32 @@ const server = http.createServer((req, res) => {
 // 云端平台有时会把 HOST 写成 "[::]" 之类的形式，Node 会把它当域名解析而崩溃，这里统一纠正
 let HOST = String(process.env.HOST || '0.0.0.0').trim().replace(/^\[|\]$/g, '');
 if (!HOST || HOST === '::' || HOST === '::0' || HOST === ':' || HOST.indexOf('::') === 0) HOST = '0.0.0.0';
-server.listen(PORT, HOST, () => {
-  const os = require('os');
-  const v4 = [], v6 = [];
-  Object.keys(os.networkInterfaces()).forEach((name) => {
-    (os.networkInterfaces()[name] || []).forEach((it) => {
-      if (it.family === 'IPv4' && !it.internal) v4.push(it.address);
-      if (it.family === 'IPv6' && !it.internal && it.address.indexOf('fe80') !== 0) v6.push(it.address);
+function startServer() {
+  server.listen(PORT, HOST, () => {
+    const os = require('os');
+    const v4 = [], v6 = [];
+    Object.keys(os.networkInterfaces()).forEach((name) => {
+      (os.networkInterfaces()[name] || []).forEach((it) => {
+        if (it.family === 'IPv4' && !it.internal) v4.push(it.address);
+        if (it.family === 'IPv6' && !it.internal && it.address.indexOf('fe80') !== 0) v6.push(it.address);
+      });
     });
+    console.log('信息灵境联机服务已启动（监听 ' + HOST + ':' + PORT + '）：');
+    console.log('  本机地址   http://127.0.0.1:' + PORT + '/game/');
+    v4.forEach((ip) => console.log('  局域网     http://' + ip + ':' + PORT + '/game/'));
+    v6.forEach((ip) => console.log('  外网IPv6   http://[' + ip + ']:' + PORT + '/game/'));
+    console.log('  管理后台   http://127.0.0.1:' + PORT + '/admin');
+    console.log('  数据后端   ' + store.backendKind() + (store.backendKind() === 'json' ? '（' + DB_FILE + '）' : ''));
   });
-  console.log('信息灵境联机服务已启动（监听 ' + HOST + ':' + PORT + '）：');
-  console.log('  本机地址   http://127.0.0.1:' + PORT + '/游戏/index.html');
-  v4.forEach((ip) => console.log('  局域网     http://' + ip + ':' + PORT + '/游戏/index.html'));
-  v6.forEach((ip) => console.log('  外网IPv6   http://[' + ip + ']:' + PORT + '/游戏/index.html'));
-  console.log('  管理后台   http://127.0.0.1:' + PORT + '/admin');
-  console.log('  数据文件   ' + DB_FILE);
+}
+
+// 先把数据层拉起来（Postgres 要建表、读数据），再开始接请求
+store.pgReady().then((loaded) => {
+  if (loaded) db = loaded;
+  ensureAdmin();
+  startServer();
+}).catch((e) => {
+  console.error('数据层初始化失败：' + e.message);
+  ensureAdmin();
+  startServer();
 });
