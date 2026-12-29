@@ -167,7 +167,7 @@ async function handleApi(req, res, pathname, query) {
   if (who && who.user) ONLINE.set(who.user.id, Date.now());
 
   // 心跳：让好友查你在不在线
-  if (pathname === '/api/ping') return send(res, 200, { ok: true, t: Date.now(), on: !!(who && who.user) });
+  if (pathname === '/api/ping') return send(res, 200, { ok: true, t: Date.now(), on: !!(who && who.user), db: store.backendKind() });
 
   // 昵称查重
   if (pathname === '/api/check-nick') {
