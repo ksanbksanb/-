@@ -142,6 +142,7 @@ async function loadUsers() {
       <button class="small" data-act="setaccount">改账号</button>
       <button class="small" data-act="resetpass">改密码</button>
       <button class="small danger" data-act="resetsave">清存档</button>
+      <button class="small danger" data-act="delete">删号</button>
     </td></tr>`).join('') || '<tr><td colspan="9">还没有玩家注册。</td></tr>';
   [...$('u-body').querySelectorAll('button')].forEach((b) => {
     b.onclick = async () => {
@@ -152,6 +153,7 @@ async function loadUsers() {
       if (act === 'setaccount') { value = prompt('新的登录账号（3–20 位字母、数字或下划线）') || ''; if (!value) return; }
       if (act === 'resetpass') { value = prompt('新的密码（≥6 位），请转告学生') || ''; if (!value) return; }
       if (act === 'resetsave' && !confirm('确定清空这名玩家的云端存档吗？')) return;
+      if (act === 'delete' && !confirm('删号会把该玩家的账号、存档、修为一起删除，无法恢复。确定？')) return;
       if (act === 'ban' && !confirm('停用后该账号无法登录，确定？')) return;
       const r2 = await api('/api/admin/action', { method: 'POST', body: JSON.stringify({ id, action: act, value }) });
       if (!r2.ok) alert(r2.msg || '操作失败');

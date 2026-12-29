@@ -462,6 +462,11 @@ async function handleApi(req, res, pathname, query) {
         u.save = null;
       } else if (act === 'delete') {
         db.users = db.users.filter((x) => x.id !== u.id);
+        Object.keys(db.sessions).forEach((k) => { if (db.sessions[k].userId === u.id) delete db.sessions[k]; });
+        ONLINE.delete(u.id);
+        for (const [rid, r] of DUELS) {
+          if (r.a.uid === u.id || r.b.uid === u.id) { r.state = 'end'; r.endedAt = Date.now(); }
+        }
       } else return send(res, 200, { ok: false, msg: '未知操作' });
       persist();
       return send(res, 200, { ok: true });
